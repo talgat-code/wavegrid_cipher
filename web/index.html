@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WaveGrid Cipher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06080f;--bg2:#0b1020;
+  --surface:rgba(255,255,255,.04);--surface-h:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.07);--border-h:rgba(255,255,255,.15);
+  --cyan:#22d3ee;--teal:#14b8a6;--blue:#3b82f6;--indigo:#818cf8;
+  --green:#34d399;--red:#f87171;--amber:#fbbf24;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#475569;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:14px;--r-s:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:56px;
+  display:flex;align-items:center;padding:0 32px;gap:4px;
+  background:rgba(6,8,15,.88);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-size:16px;font-weight:800;letter-spacing:-.4px;margin-right:24px;flex-shrink:0;
+  background:linear-gradient(120deg,var(--cyan),var(--blue),var(--indigo));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.nav-links{display:flex;gap:2px;list-style:none}
+.nav-links a{
+  display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--r-s);
+  color:var(--text2);text-decoration:none;font-size:13px;font-weight:500;transition:all .18s;cursor:pointer;
+}
+.nav-links a:hover{color:var(--text);background:var(--surface-h)}
+.nav-links a.active{color:var(--cyan);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.15)}
+.nav-right{margin-left:auto;font-size:11px;color:var(--text3);font-family:var(--mono)}
+
+/* LAYOUT */
+main{position:relative;z-index:1;padding-top:56px}
+section{padding:80px 48px;max-width:1200px;margin:0 auto}
+.divider{max-width:1200px;margin:0 auto;height:1px;background:var(--border)}
+
+/* HERO */
+.hero{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:110px 48px 80px;max-width:1200px;margin:0 auto;
+}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:99px;
+  border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);
+  color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.7px;
+  text-transform:uppercase;margin-bottom:28px;
+}
+.hero h1{font-size:clamp(48px,8vw,90px);font-weight:800;letter-spacing:-3px;line-height:.93;margin-bottom:24px}
+.grad{
+  background:linear-gradient(120deg,var(--cyan) 0%,var(--blue) 50%,var(--indigo) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  background-size:200%;animation:ga 5s ease infinite;
+}
+@keyframes ga{0%,100%{background-position:0%}50%{background-position:100%}}
+.hero p{font-size:17px;color:var(--text2);line-height:1.7;max-width:520px;margin-bottom:38px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-p{
+  padding:11px 26px;border-radius:var(--r-s);
+  background:linear-gradient(120deg,var(--teal),var(--cyan));
+  color:#03181a;font-size:14px;font-weight:700;border:none;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s;
+}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(20,184,166,.38)}
+.btn-g{
+  padding:11px 26px;border-radius:var(--r-s);background:var(--surface);color:var(--text2);
+  font-size:14px;font-weight:600;border:1px solid var(--border);cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s;
+}
+.btn-g:hover{background:var(--surface-h);color:var(--text);border-color:var(--border-h)}
+
+/* SECTION HEADERS */
+.s-head{margin-bottom:40px}
+.s-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:99px;
+  font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;
+}
+.pill-cy{background:rgba(34,211,238,.08);color:var(--cyan);border:1px solid rgba(34,211,238,.2)}
+.pill-bl{background:rgba(59,130,246,.08);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.pill-tl{background:rgba(20,184,166,.08);color:var(--teal);border:1px solid rgba(20,184,166,.2)}
+.s-head h2{font-size:32px;font-weight:700;letter-spacing:-1px;margin-bottom:6px}
+.s-head p{font-size:13.5px;color:var(--text2)}
+
+/* CARDS */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:24px;transition:border-color .25s;
+}
+.card:hover{border-color:var(--border-h)}
+.card-lbl{
+  font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:16px;display:flex;align-items:center;gap:7px;
+}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* MODE TOGGLE */
+.mode-wrap{margin-bottom:22px}
+.mode-toggle{
+  display:inline-flex;background:rgba(0,0,0,.45);border:1px solid var(--border);
+  border-radius:var(--r-s);padding:3px;
+}
+.mode-btn{
+  padding:7px 22px;border-radius:6px;font-size:13px;font-weight:600;
+  cursor:pointer;border:none;background:none;color:var(--text3);transition:all .22s;
+}
+.mode-btn.enc.active{background:linear-gradient(120deg,var(--teal),var(--cyan));color:#03181a;box-shadow:0 2px 14px rgba(20,184,166,.35)}
+.mode-btn.dec.active{background:linear-gradient(120deg,#059669,#0d9488);color:#fff;box-shadow:0 2px 14px rgba(5,150,105,.35)}
+
+/* FORM */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:11.5px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:.2px}
+.fi,.fta{
+  width:100%;background:rgba(0,0,0,.38);border:1px solid var(--border);border-radius:var(--r-s);
+  padding:9px 13px;color:var(--text);font-family:var(--font);font-size:13.5px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.fi:focus,.fta:focus{border-color:rgba(34,211,238,.45);box-shadow:0 0 0 3px rgba(34,211,238,.1)}
+.fta{resize:vertical;min-height:90px;font-family:var(--mono);font-size:12.5px;line-height:1.65}
+.hint{font-size:10.5px;color:var(--text3);margin-top:4px}
+
+/* ACTION BUTTONS */
+.btn-enc{
+  width:100%;padding:10px;border-radius:var(--r-s);
+  background:linear-gradient(120deg,var(--teal),var(--cyan));
+  color:#03181a;font-size:13.5px;font-weight:700;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;margin-top:4px;
+}
+.btn-enc:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(20,184,166,.35)}
+.btn-dec-act{
+  width:100%;padding:10px;border-radius:var(--r-s);
+  background:linear-gradient(120deg,#059669,#0d9488);
+  color:#fff;font-size:13.5px;font-weight:700;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;margin-top:4px;
+}
+.btn-dec-act:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(5,150,105,.35)}
+
+/* RESULT */
+.result-area{margin-top:4px}
+.res-lbl{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between}
+.result-box{
+  position:relative;background:rgba(0,0,0,.42);border:1px solid var(--border);
+  border-radius:var(--r-s);padding:13px 14px 13px 14px;
+  font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--text3);
+  min-height:62px;word-break:break-all;transition:border-color .3s,color .3s;
+}
+.result-box.ok{border-color:rgba(34,211,238,.35);color:var(--cyan)}
+.result-box.ok-dec{border-color:rgba(52,211,153,.35);color:var(--green)}
+.result-box.err{border-color:rgba(248,113,113,.35);color:var(--red)}
+.copy-btn{
+  position:absolute;top:7px;right:7px;
+  background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:5px;
+  color:var(--text3);cursor:pointer;padding:2px 9px;font-size:10.5px;
+  transition:all .18s;font-family:var(--font);
+}
+.copy-btn:hover{background:rgba(255,255,255,.13);color:var(--text2)}
+
+/* META CHIPS */
+.meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meta-chip{
+  padding:2px 9px;border-radius:99px;
+  background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.12);
+  color:var(--cyan);font-size:10.5px;font-weight:600;font-family:var(--mono);
+}
+
+/* VIZ FROM CIPHER */
+.viz-link-btn{
+  margin-top:10px;padding:7px 14px;border-radius:var(--r-s);
+  background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);
+  color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;border-style:solid;
+  display:inline-flex;align-items:center;gap:6px;transition:all .2s;
+}
+.viz-link-btn:hover{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.35)}
+
+/* STEPS ACCORDION */
+.steps-toggle{
+  display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;
+  color:var(--text3);font-size:12px;font-weight:600;cursor:pointer;
+  padding:10px 0 2px;transition:color .2s;text-align:left;font-family:var(--font);
+}
+.steps-toggle:hover{color:var(--text2)}
+.steps-toggle .chev{transition:transform .22s;font-size:9px;display:inline-block}
+.steps-toggle.open .chev{transform:rotate(90deg)}
+.steps-body{overflow:hidden;max-height:0;transition:max-height .35s ease}
+.steps-body.open{max-height:2000px}
+.step-item{
+  border-left:2px solid rgba(34,211,238,.18);padding:10px 0 10px 16px;margin-bottom:6px;
+}
+.step-num{font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
+.step-val{font-family:var(--mono);font-size:11.5px;color:var(--text2);word-break:break-all;line-height:1.7}
+.step-grid{display:inline-flex;flex-direction:column;gap:2px;margin-top:6px}
+.step-grid-row{display:flex;gap:2px}
+.step-grid-cell{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.15);
+  border-radius:4px;color:var(--cyan);
+}
+.step-grid-cell.pad{color:var(--text3);background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.06)}
+
+/* CIPHER LAYOUT */
+.cipher-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* VISUALIZER */
+.viz-ctrl{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:flex-end}
+.viz-field{flex:1;min-width:140px}
+.btn-vis{
+  padding:9px 18px;border-radius:var(--r-s);
+  background:linear-gradient(120deg,var(--blue),var(--indigo));
+  color:#fff;font-size:13px;font-weight:600;border:none;cursor:pointer;
+  transition:all .2s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.btn-vis:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(59,130,246,.38)}
+.btn-vis:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-vis-s{
+  padding:9px 14px;border-radius:var(--r-s);background:var(--surface-h);
+  border:1px solid var(--border);color:var(--text2);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.btn-vis-s:hover{border-color:var(--border-h);color:var(--text)}
+.btn-vis-s:disabled{opacity:.4;cursor:not-allowed}
+.viz-speed{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text2)}
+.viz-speed input[type=range]{accent-color:var(--cyan);cursor:pointer;width:80px}
+.viz-phase{
+  font-size:12.5px;font-weight:600;color:var(--text3);
+  min-height:22px;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.phase-badge{
+  padding:2px 10px;border-radius:99px;font-size:10.5px;font-weight:700;
+  background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.2);color:var(--cyan);
+}
+
+/* SHIFT DISPLAY */
+.shift-wrap{
+  background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;margin-bottom:14px;overflow-x:auto;
+}
+.shift-header{font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+.shift-row{display:flex;gap:3px;margin-bottom:2px;flex-wrap:nowrap;min-width:min-content}
+.shift-label{font-size:10px;color:var(--text3);width:72px;flex-shrink:0;padding-top:7px;font-weight:600;letter-spacing:.3px}
+.shift-cell{
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  border-radius:5px;font-family:var(--mono);font-size:13px;font-weight:600;
+  border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);
+  color:var(--text3);transition:all .3s;flex-shrink:0;
+}
+.shift-cell.s-filled{color:var(--text2);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.shift-cell.s-active{color:#03181a;background:linear-gradient(120deg,var(--teal),var(--cyan));border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.4);animation:pulse-c .35s ease}
+.shift-cell.s-done{color:var(--green);background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.2)}
+.shift-cell.k-filled{color:var(--text2);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.shift-cell.k-active{color:#03181a;background:linear-gradient(120deg,#7c3aed,var(--indigo));border-color:var(--indigo);box-shadow:0 0 14px rgba(129,140,248,.4)}
+.shift-cell.k-done{color:var(--indigo);background:rgba(129,140,248,.08);border-color:rgba(129,140,248,.2)}
+.shift-cell.r-filled{color:var(--cyan);background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.2)}
+@keyframes pulse-c{0%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* GRID DISPLAY */
+.grid-wrap{
+  background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;margin-bottom:14px;overflow-x:auto;
+}
+.grid-outer{display:inline-flex;flex-direction:column;gap:0}
+.col-headers{display:flex;gap:4px;margin-bottom:6px;padding-left:0}
+.col-hdr{
+  width:40px;height:22px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--text3);flex-shrink:0;
+}
+.col-hdr.dir-down{color:var(--cyan)}
+.col-hdr.dir-up{color:var(--teal)}
+.grid-display{display:inline-flex;flex-direction:column;gap:4px}
+.grid-row{display:flex;gap:4px}
+.grid-cell{
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;font-family:var(--mono);font-size:14px;font-weight:600;
+  border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);
+  color:var(--text3);transition:all .32s;flex-shrink:0;position:relative;
+}
+.grid-cell.filled{color:var(--text2);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.11)}
+.grid-cell.wave-active{
+  color:#03181a;background:linear-gradient(120deg,var(--teal),var(--cyan));
+  border-color:var(--cyan);box-shadow:0 0 18px rgba(34,211,238,.45);
+  animation:pulse-c .35s ease;z-index:2;
+}
+.grid-cell.wave-done{color:var(--cyan);background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.28)}
+.grid-cell.fill-active{
+  color:#03181a;background:linear-gradient(120deg,#7c3aed,var(--indigo));
+  border-color:var(--indigo);box-shadow:0 0 18px rgba(129,140,248,.45);
+  animation:pulse-c .35s ease;
+}
+
+/* TRACE */
+.trace-wrap{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--r-s);padding:14px 16px;margin-bottom:10px}
+.trace-lbl{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.viz-trace{font-family:var(--mono);font-size:12.5px;line-height:1.8;word-break:break-all;min-height:28px}
+.tc{transition:color .2s}
+.tc.t-active{color:var(--cyan);font-weight:700}
+.tc.t-done{color:var(--text2)}
+
+/* VIZ INFO */
+.viz-info{display:flex;gap:20px;font-size:11.5px;color:var(--text3);flex-wrap:wrap}
+.vi-item span{color:var(--text2);font-weight:600}
+
+/* ALGORITHM CARDS */
+.algo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.algo-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:22px;position:relative;overflow:hidden;transition:border-color .25s,transform .22s;
+}
+.algo-card:hover{border-color:var(--border-h);transform:translateY(-2px)}
+.algo-card::before{
+  content:'';position:absolute;top:-18px;right:-18px;width:80px;height:80px;
+  border-radius:50%;background:radial-gradient(circle,var(--ac,#22d3ee) 0%,transparent 70%);
+  opacity:.07;
+}
+.algo-step{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--ac,var(--cyan));margin-bottom:10px}
+.algo-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.algo-desc{font-size:12.5px;color:var(--text2);line-height:1.6}
+.algo-formula{
+  margin-top:10px;padding:7px 12px;background:rgba(0,0,0,.32);border-radius:6px;
+  font-family:var(--mono);font-size:11px;color:var(--ac,var(--cyan));
+}
+
+/* TOAST */
+#toast{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.ti{
+  padding:11px 18px;border-radius:var(--r-s);background:#1e2a3a;border:1px solid #2d3d4f;
+  color:var(--text);font-size:12.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.5);
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+  animation:ti-in .25s ease,ti-out .25s ease 2.75s forwards;
+}
+@keyframes ti-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes ti-out{to{opacity:0;transform:translateX(16px)}}
+
+/* MISC */
+.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.25);border-top-color:currentColor;border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fu{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}
+.fu.on{opacity:1;transform:none}
+
+@media(max-width:900px){
+  section{padding:60px 20px}
+  .cipher-layout{grid-template-columns:1fr}
+  .algo-grid{grid-template-columns:1fr 1fr}
+  nav{padding:0 16px}
+  .hero{padding:90px 20px 60px}
+}
+@media(max-width:600px){
+  .algo-grid{grid-template-columns:1fr}
+  .hero h1{letter-spacing:-1.5px}
+  .viz-ctrl{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<nav>
+  <span class="logo">≋ WaveGrid</span>
+  <ul class="nav-links">
+    <li><a href="#cipher"     class="nl active">🔐 Cipher</a></li>
+    <li><a href="#visualizer" class="nl">≋ Visualizer</a></li>
+    <li><a href="#algorithm"  class="nl">📖 Algorithm</a></li>
+  </ul>
+  <span class="nav-right">Shift · Grid · Wave</span>
+</nav>
+
+<main>
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-pill">≋ Custom Cipher Algorithm</div>
+  <h1><span class="grad">WaveGrid</span><br>Cipher</h1>
+  <p>A triple-layer cipher combining position-aware Vigenère shifts,<br>
+  grid transposition, and zigzag wave column reading.</p>
+  <div class="hero-btns">
+    <a href="#cipher"     class="btn-p">Start Encrypting →</a>
+    <a href="#visualizer" class="btn-g">≋ Watch the Wave</a>
+  </div>
+</div>
+
+<!-- ─── CIPHER ─── -->
+<section id="cipher">
+  <div class="s-head fu">
+    <div class="s-pill pill-cy">🔐 Cipher</div>
+    <h2>Encrypt &amp; Decrypt</h2>
+    <p>Dynamic shift · grid transposition · wave column reading</p>
+  </div>
+
+  <div class="mode-wrap">
+    <div class="mode-toggle">
+      <button class="mode-btn enc active" id="modeEnc" onclick="setMode('enc')">🔒 Encrypt</button>
+      <button class="mode-btn dec"        id="modeDec" onclick="setMode('dec')">🔓 Decrypt</button>
+    </div>
+  </div>
+
+  <div class="cipher-layout">
+    <!-- INPUT CARD -->
+    <div class="card fu">
+      <div class="card-lbl"><span class="dot" style="background:var(--cyan)"></span>Input</div>
+
+      <!-- ENCRYPT PANEL -->
+      <div id="encPanel">
+        <div class="fg">
+          <label class="fl" for="encText">Plaintext</label>
+          <textarea class="fta" id="encText" placeholder="Enter text to encrypt…" rows="4"></textarea>
+        </div>
+        <div class="fg">
+          <label class="fl" for="encKey">Keyword</label>
+          <input class="fi" id="encKey" type="text" placeholder="e.g. SECRET" spellcheck="false">
+          <div class="hint">Only A–Z letters · case insensitive</div>
+        </div>
+        <button class="btn-enc" onclick="doEncrypt()">
+          <span id="encBtnTxt">🔒 Encrypt</span>
+        </button>
+      </div>
+
+      <!-- DECRYPT PANEL -->
+      <div id="decPanel" style="display:none">
+        <div class="fg">
+          <label class="fl" for="decText">Ciphertext</label>
+          <textarea class="fta" id="decText" placeholder="Paste ciphertext here…" rows="4" style="font-family:var(--mono)"></textarea>
+        </div>
+        <div class="fg">
+          <label class="fl" for="decKey">Keyword</label>
+          <input class="fi" id="decKey" type="text" placeholder="e.g. SECRET" spellcheck="false">
+        </div>
+        <div class="fg">
+          <label class="fl" for="decLen">Original length
+            <span style="color:var(--text3);font-weight:400"> — shown in encrypt result</span>
+          </label>
+          <input class="fi" id="decLen" type="number" min="1" placeholder="e.g. 11">
+        </div>
+        <button class="btn-dec-act" onclick="doDecrypt()">
+          <span id="decBtnTxt">🔓 Decrypt</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULT CARD -->
+    <div class="card fu">
+      <div class="card-lbl"><span class="dot" style="background:var(--teal)"></span>Result</div>
+
+      <div class="result-area">
+        <div class="res-lbl">
+          <span id="resLabel">Output</span>
+        </div>
+        <div class="result-box" id="resultBox">
+          <span style="color:var(--text3);font-size:11.5px">Result will appear here…</span>
+        </div>
+        <div class="meta-row" id="metaRow" style="display:none"></div>
+      </div>
+
+      <button class="viz-link-btn" id="vizLinkBtn" style="display:none" onclick="sendToViz()">
+        ≋ Visualize this in the Wave Grid
+      </button>
+
+      <button class="steps-toggle" id="stepsToggle" onclick="toggleSteps()" style="display:none">
+        <span class="chev">▶</span>
+        <span id="stepsTxt">Show transformation steps</span>
+      </button>
+      <div class="steps-body" id="stepsBody"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── VISUALIZER ─── -->
+<section id="visualizer">
+  <div class="s-head fu">
+    <div class="s-pill pill-bl">≋ Visualizer</div>
+    <h2>Wave Animation</h2>
+    <p>Watch every layer of the cipher in real time — shift, fill, and wave reading</p>
+  </div>
+
+  <div class="viz-ctrl fu">
+    <div class="viz-field">
+      <label class="fl">Text</label>
+      <input class="fi" id="vizText" value="HELLOWORLD" spellcheck="false" maxlength="40">
+    </div>
+    <div class="viz-field">
+      <label class="fl">Keyword</label>
+      <input class="fi" id="vizKey" value="KEY" spellcheck="false" maxlength="20">
+    </div>
+    <button class="btn-vis" id="vizPlayBtn" onclick="startViz()">▶ Play</button>
+    <button class="btn-vis-s" id="vizStepBtn" onclick="stepViz()" disabled>Step →</button>
+    <button class="btn-vis-s" onclick="resetViz()">↺ Reset</button>
+    <div class="viz-speed">
+      <span>Speed</span>
+      <input type="range" id="vizSpeed" min="60" max="800" value="360" step="20">
+    </div>
+  </div>
+
+  <!-- Phase label -->
+  <div class="viz-phase" id="vizPhase">
+    <span id="vizPhaseBadge"></span>
+    <span id="vizPhaseText" style="color:var(--text3)">Press ▶ Play or Step → to begin</span>
+  </div>
+
+  <!-- Phase 1: Shift display -->
+  <div class="shift-wrap fu" id="shiftWrap">
+    <div class="shift-header">Dynamic Shift &nbsp;T = (P + K + pos) mod 26</div>
+    <div style="overflow-x:auto">
+      <div class="shift-row" id="srLabel">
+        <span class="shift-label">Plaintext</span>
+      </div>
+      <div class="shift-row" id="srKey">
+        <span class="shift-label">Key</span>
+      </div>
+      <div class="shift-row" id="srResult">
+        <span class="shift-label">Shifted</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2+3: Grid -->
+  <div class="grid-wrap fu" id="gridWrap">
+    <div class="grid-outer">
+      <div class="col-headers" id="colHeaders"></div>
+      <div class="grid-display" id="gridDisplay"></div>
+    </div>
+  </div>
+
+  <!-- Trace -->
+  <div class="trace-wrap fu">
+    <div class="trace-lbl">Ciphertext being built</div>
+    <div class="viz-trace" id="vizTrace">—</div>
+  </div>
+
+  <!-- Info -->
+  <div class="viz-info">
+    <div class="vi-item">Grid: <span id="vizGridSize">—</span></div>
+    <div class="vi-item">Keyword length: <span id="vizColCount">—</span></div>
+    <div class="vi-item">Step: <span id="vizStep">0 / 0</span></div>
+    <div class="vi-item">Result: <span id="vizResult" style="color:var(--cyan);font-family:var(--mono)">—</span></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── ALGORITHM ─── -->
+<section id="algorithm">
+  <div class="s-head fu">
+    <div class="s-pill pill-tl">📖 Algorithm</div>
+    <h2>How it works</h2>
+    <p>Three layers of transformation, each adding a dimension of security</p>
+  </div>
+
+  <div class="algo-grid fu">
+    <div class="algo-card" style="--ac:#22d3ee">
+      <div class="algo-step">Steps 1–2 · Preprocessing</div>
+      <div class="algo-title">Clean &amp; Expand Key</div>
+      <div class="algo-desc">Text is converted to uppercase and stripped of non-letter characters. The keyword repeats cyclically to match plaintext length.</div>
+      <div class="algo-formula">KEY → KEYKEYKEYKEY…</div>
+    </div>
+    <div class="algo-card" style="--ac:#3b82f6">
+      <div class="algo-step">Step 3 · First Layer</div>
+      <div class="algo-title">Dynamic Position Shift</div>
+      <div class="algo-desc">Each letter is shifted by its keyword letter <em>plus</em> its position index. Identical letters at different positions produce different outputs.</div>
+      <div class="algo-formula">T = (P + K + pos) mod 26</div>
+    </div>
+    <div class="algo-card" style="--ac:#818cf8">
+      <div class="algo-step">Step 4 · Grid</div>
+      <div class="algo-title">Grid Transposition</div>
+      <div class="algo-desc">The shifted text is written row-by-row into a grid with columns equal to keyword length. Rows are padded with X if needed.</div>
+      <div class="algo-formula">cols = len(keyword)</div>
+    </div>
+    <div class="algo-card" style="--ac:#14b8a6">
+      <div class="algo-step">Step 5 · Wave</div>
+      <div class="algo-title">Zigzag Wave Reading</div>
+      <div class="algo-desc">Columns are read alternately top→bottom and bottom→top, forming a "wave" that scrambles character order across the grid.</div>
+      <div class="algo-formula">col0↓  col1↑  col2↓  col3↑ …</div>
+    </div>
+    <div class="algo-card" style="--ac:#34d399">
+      <div class="algo-step">Decrypt · Reverse</div>
+      <div class="algo-title">Wave Fill + Unshift</div>
+      <div class="algo-desc">The grid is reconstructed by filling in wave order. Reading row-by-row recovers the shifted layer, which is then reversed with the inverse formula.</div>
+      <div class="algo-formula">P = (T − K − pos + 52·N) mod 26</div>
+    </div>
+    <div class="algo-card" style="--ac:#fbbf24">
+      <div class="algo-step">Security Note</div>
+      <div class="algo-title">Why add position?</div>
+      <div class="algo-desc">Without the position term, identical (plaintext, key) pairs always produce the same output, making frequency analysis trivial. Position breaks this pattern.</div>
+      <div class="algo-formula">E+K+2 = ? ≠ E+K+7 = ?</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+/* =================================================================
+   BACKGROUND CANVAS
+   ================================================================= */
+(()=>{
+  const cv=document.getElementById('stars'),cx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  function init(){
+    resize(); pts=[];
+    for(let i=0;i<90;i++) pts.push({
+      x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*1.2+.2,
+      vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,
+      a:Math.random()*.7+.1,da:(Math.random()-.5)*.004
+    });
+  }
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    // subtle grid lines
+    cx.strokeStyle='rgba(34,211,238,.025)';cx.lineWidth=1;
+    for(let x=0;x<W;x+=80){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+    for(let y=0;y<H;y+=80){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+    // wave lines
+    const t=Date.now()/2200;
+    for(let w=0;w<3;w++){
+      cx.beginPath();
+      const yb=H*.55+w*90;
+      cx.moveTo(0,yb);
+      for(let x=0;x<=W;x+=10)
+        cx.lineTo(x,yb+Math.sin(x/130+t+w*.7)*38+Math.sin(x/55+t*1.4)*10);
+      cx.strokeStyle=`rgba(20,184,166,${.025-w*.007})`;cx.lineWidth=1;cx.stroke();
+    }
+    // particles
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.a+=p.da;
+      if(p.a<.05){p.a=.05;p.da*=-1}if(p.a>.8){p.a=.8;p.da*=-1}
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(34,211,238,${p.a*.5})`;cx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize',init);init();draw();
+})();
+
+/* =================================================================
+   SCROLL SPY + FADE IN
+   ================================================================= */
+document.querySelectorAll('section').forEach(s=>{
+  new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll('.nl').forEach(l=>l.classList.remove('active'));
+        const l=document.querySelector(`.nl[href="#${e.target.id}"]`);
+        if(l)l.classList.add('active');
+      }
+    });
+  },{threshold:.25}).observe(s);
+});
+document.querySelectorAll('.fu').forEach(el=>{
+  new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')});
+  },{threshold:.08}).observe(el);
+});
+
+/* =================================================================
+   TOAST
+   ================================================================= */
+function toast(msg,ok=true){
+  const d=document.createElement('div');d.className='ti';
+  d.innerHTML=(ok?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">⚠</span>')+msg;
+  document.getElementById('toast').appendChild(d);
+  setTimeout(()=>d.remove(),3200);
+}
+
+/* =================================================================
+   CIPHER CORE — JavaScript
+   ================================================================= */
+function cln(t){return t.toUpperCase().replace(/[^A-Z]/g,'')}
+
+function expKey(text,kw){
+  let r='',j=0;
+  for(let i=0;i<text.length;i++){r+=kw[j];j=(j+1)%kw.length}
+  return r;
+}
+
+function shiftEnc(text,keytext){
+  let r='';
+  for(let i=0;i<text.length;i++){
+    const p=text.charCodeAt(i)-65,k=keytext.charCodeAt(i)-65;
+    r+=String.fromCharCode((p+k+i)%26+65);
+  }
+  return r;
+}
+
+function shiftDec(text,keytext){
+  let r='';
+  for(let i=0;i<text.length;i++){
+    const c=text.charCodeAt(i)-65,k=keytext.charCodeAt(i)-65;
+    r+=String.fromCharCode(((c-k-i)%26+26)%26+65);
+  }
+  return r;
+}
+
+function mkGrid(text,cols){
+  while(text.length%cols!==0)text+='X';
+  const rows=text.length/cols,grid=[];
+  for(let i=0;i<rows;i++)grid.push([...text.slice(i*cols,(i+1)*cols)]);
+  return grid;
+}
+
+function waveOrder(rows,cols){
+  const o=[];
+  for(let c=0;c<cols;c++){
+    if(c%2===0){for(let r=0;r<rows;r++)o.push([r,c]);}
+    else{for(let r=rows-1;r>=0;r--)o.push([r,c]);}
+  }
+  return o;
+}
+
+function readWave(grid){
+  const rows=grid.length,cols=grid[0].length;let r='';
+  for(let c=0;c<cols;c++){
+    if(c%2===0){for(let i=0;i<rows;i++)r+=grid[i][c];}
+    else{for(let i=rows-1;i>=0;i--)r+=grid[i][c];}
+  }
+  return r;
+}
+
+function fillWave(ct,rows,cols){
+  const grid=Array.from({length:rows},()=>Array(cols).fill(''));
+  let idx=0;
+  for(let c=0;c<cols;c++){
+    if(c%2===0){for(let r=0;r<rows;r++)grid[r][c]=ct[idx++];}
+    else{for(let r=rows-1;r>=0;r--)grid[r][c]=ct[idx++];}
+  }
+  return grid;
+}
+
+function wavegridEncrypt(text,kw){
+  text=cln(text);kw=cln(kw);
+  if(!text)throw new Error('Text cannot be empty');
+  if(!kw)throw new Error('Keyword cannot be empty');
+  const keytext=expKey(text,kw),first=shiftEnc(text,keytext);
+  const cols=kw.length,grid=mkGrid(first,cols),rows=grid.length;
+  return {
+    ciphertext:readWave(grid),originalLength:text.length,
+    steps:{cleanText:text,keyword:kw,expandedKey:keytext,firstLayer:first,
+           grid,rows,cols,waveOrder:waveOrder(rows,cols)}
+  };
+}
+
+function wavegridDecrypt(ct,kw,origLen){
+  ct=cln(ct);kw=cln(kw);
+  if(!ct)throw new Error('Ciphertext cannot be empty');
+  if(!kw)throw new Error('Keyword cannot be empty');
+  const cols=kw.length;
+  if(ct.length%cols!==0)throw new Error(`Ciphertext length (${ct.length}) not divisible by keyword length (${cols})`);
+  const rows=ct.length/cols,grid=fillWave(ct,rows,cols);
+  const first=grid.map(r=>r.join('')).join('');
+  const trimmed=first.slice(0,origLen),keytext=expKey(trimmed,kw);
+  return {
+    plaintext:shiftDec(trimmed,keytext),
+    steps:{ciphertext:ct,keyword:kw,grid,rows,cols,
+           waveOrder:waveOrder(rows,cols),afterWave:first,trimmed,expandedKey:keytext}
+  };
+}
+
+/* =================================================================
+   MODE TOGGLE
+   ================================================================= */
+let currentMode='enc';
+let lastEncText='',lastEncKw='';
+
+function setMode(mode){
+  currentMode=mode;
+  document.getElementById('modeEnc').classList.toggle('active',mode==='enc');
+  document.getElementById('modeDec').classList.toggle('active',mode==='dec');
+  document.getElementById('encPanel').style.display=mode==='enc'?'block':'none';
+  document.getElementById('decPanel').style.display=mode==='dec'?'block':'none';
+  clearResult();
+}
+
+function clearResult(){
+  document.getElementById('resultBox').className='result-box';
+  document.getElementById('resultBox').innerHTML='<span style="color:var(--text3);font-size:11.5px">Result will appear here…</span>';
+  document.getElementById('metaRow').style.display='none';
+  document.getElementById('vizLinkBtn').style.display='none';
+  document.getElementById('stepsToggle').style.display='none';
+  document.getElementById('stepsBody').style.maxHeight='0';
+  document.getElementById('stepsBody').classList.remove('open');
+  document.getElementById('stepsToggle').classList.remove('open');
+}
+
+/* =================================================================
+   COPY HELPER
+   ================================================================= */
+let _copyBuf='';
+function copyResult(){
+  if(!_copyBuf)return;
+  navigator.clipboard.writeText(_copyBuf).then(()=>toast('Copied to clipboard')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=_copyBuf;
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');
+    document.body.removeChild(ta);toast('Copied');
+  });
+}
+
+/* =================================================================
+   ENCRYPT
+   ================================================================= */
+function doEncrypt(){
+  const text=document.getElementById('encText').value;
+  const kw=document.getElementById('encKey').value;
+  try{
+    const res=wavegridEncrypt(text,kw);
+    _copyBuf=res.ciphertext;
+    lastEncText=res.steps.cleanText;
+    lastEncKw=res.steps.keyword;
+
+    const rb=document.getElementById('resultBox');
+    rb.className='result-box ok';
+    rb.innerHTML=`<button class="copy-btn" onclick="copyResult()">Copy</button>${res.ciphertext}`;
+
+    document.getElementById('resLabel').textContent='Ciphertext';
+    const mr=document.getElementById('metaRow');
+    mr.style.display='flex';
+    mr.innerHTML=
+      `<span class="meta-chip">Length: ${res.ciphertext.length}</span>`+
+      `<span class="meta-chip">Original: ${res.originalLength} chars</span>`+
+      `<span class="meta-chip">Grid: ${res.steps.rows}×${res.steps.cols}</span>`+
+      `<span class="meta-chip">Key: ${res.steps.keyword}</span>`;
+
+    // Auto-fill decrypt form
+    document.getElementById('decText').value=res.ciphertext;
+    document.getElementById('decKey').value=kw;
+    document.getElementById('decLen').value=res.originalLength;
+
+    document.getElementById('vizLinkBtn').style.display='inline-flex';
+    buildEncSteps(res);
+    toast('Encrypted successfully');
+  }catch(e){
+    const rb=document.getElementById('resultBox');
+    rb.className='result-box err';
+    rb.innerHTML=`⚠ ${e.message}`;
+    document.getElementById('metaRow').style.display='none';
+    document.getElementById('vizLinkBtn').style.display='none';
+    document.getElementById('stepsToggle').style.display='none';
+    toast(e.message,false);
+  }
+}
+
+/* =================================================================
+   DECRYPT
+   ================================================================= */
+function doDecrypt(){
+  const ct=document.getElementById('decText').value;
+  const kw=document.getElementById('decKey').value;
+  const lenVal=document.getElementById('decLen').value;
+  if(!lenVal){toast('Enter the original length',false);return}
+  const origLen=parseInt(lenVal,10);
+  try{
+    const res=wavegridDecrypt(ct,kw,origLen);
+    _copyBuf=res.plaintext;
+
+    const rb=document.getElementById('resultBox');
+    rb.className='result-box ok-dec';
+    rb.innerHTML=`<button class="copy-btn" onclick="copyResult()">Copy</button>${res.plaintext}`;
+
+    document.getElementById('resLabel').textContent='Plaintext';
+    const mr=document.getElementById('metaRow');
+    mr.style.display='flex';
+    mr.innerHTML=
+      `<span class="meta-chip">Length: ${res.plaintext.length}</span>`+
+      `<span class="meta-chip">Key: ${res.steps.keyword}</span>`+
+      `<span class="meta-chip">Grid: ${res.steps.rows}×${res.steps.cols}</span>`;
+
+    document.getElementById('vizLinkBtn').style.display='none';
+    buildDecSteps(res);
+    toast('Decrypted successfully');
+  }catch(e){
+    const rb=document.getElementById('resultBox');
+    rb.className='result-box err';
+    rb.innerHTML=`⚠ ${e.message}`;
+    document.getElementById('metaRow').style.display='none';
+    document.getElementById('vizLinkBtn').style.display='none';
+    document.getElementById('stepsToggle').style.display='none';
+    toast(e.message,false);
+  }
+}
+
+/* =================================================================
+   MINI GRID HTML HELPER
+   ================================================================= */
+function miniGridHTML(grid,firstLayerLen){
+  let html='<div class="step-grid">';
+  const totalCells=grid.flat().length;
+  const padStart=firstLayerLen!==undefined?firstLayerLen:totalCells;
+  grid.forEach(row=>{
+    html+='<div class="step-grid-row">';
+    row.forEach(ch=>{
+      const idx=grid.flat().indexOf(ch); // rough pad detection via char position
+      html+=`<div class="step-grid-cell">${ch}</div>`;
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function miniGridHTMLWithPad(grid,origFirstLayerLen){
+  let html='<div class="step-grid">';
+  let pos=0;
+  grid.forEach(row=>{
+    html+='<div class="step-grid-row">';
+    row.forEach(ch=>{
+      const isPad=pos>=origFirstLayerLen;
+      html+=`<div class="step-grid-cell${isPad?' pad':''}">${ch}</div>`;
+      pos++;
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+/* =================================================================
+   STEPS PANELS
+   ================================================================= */
+function buildEncSteps(res){
+  const s=res.steps;
+  const toggle=document.getElementById('stepsToggle');
+  toggle.style.display='flex';
+  document.getElementById('stepsTxt').textContent='Show transformation steps';
+  toggle.classList.remove('open');
+  toggle.querySelector('.chev').textContent='▶';
+
+  document.getElementById('stepsBody').innerHTML=`
+    <div style="height:10px"></div>
+    <div class="step-item">
+      <div class="step-num">Step 1 · Clean text</div>
+      <div class="step-val">${s.cleanText}</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 2 · Keyword expanded to match length</div>
+      <div class="step-val">${s.expandedKey}</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 3 · Dynamic shift &nbsp; T = (P + K + pos) mod 26</div>
+      <div class="step-val">${s.firstLayer}</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 4 · Grid ${s.rows}×${s.cols}${s.firstLayer.length < s.rows*s.cols?' (X = padding)':''}</div>
+      ${miniGridHTMLWithPad(s.grid,s.firstLayer.length)}
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 5 · Wave reading → ciphertext</div>
+      <div class="step-val" style="color:var(--cyan)">${res.ciphertext}</div>
+    </div>
+  `;
+}
+
+function buildDecSteps(res){
+  const s=res.steps;
+  const toggle=document.getElementById('stepsToggle');
+  toggle.style.display='flex';
+  document.getElementById('stepsTxt').textContent='Show transformation steps';
+  toggle.classList.remove('open');
+  toggle.querySelector('.chev').textContent='▶';
+
+  document.getElementById('stepsBody').innerHTML=`
+    <div style="height:10px"></div>
+    <div class="step-item">
+      <div class="step-num">Step 1 · Fill grid ${s.rows}×${s.cols} using wave order</div>
+      ${miniGridHTML(s.grid)}
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 2 · Read grid row-by-row</div>
+      <div class="step-val">${s.afterWave}</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 3 · Trim padding to original length ${s.trimmed.length}</div>
+      <div class="step-val">${s.trimmed}</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 4 · Expanded key</div>
+      <div class="step-val">${s.expandedKey}</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">Step 5 · Reverse shift &nbsp; P = (T − K − pos + 52N) mod 26</div>
+      <div class="step-val" style="color:var(--green)">${res.plaintext}</div>
+    </div>
+  `;
+}
+
+function toggleSteps(){
+  const tog=document.getElementById('stepsToggle');
+  const body=document.getElementById('stepsBody');
+  const open=!tog.classList.contains('open');
+  tog.classList.toggle('open',open);
+  tog.querySelector('.chev').textContent=open?'▼':'▶';
+  document.getElementById('stepsTxt').textContent=open?'Hide transformation steps':'Show transformation steps';
+  if(open){
+    body.style.maxHeight=body.scrollHeight+'px';
+    body.classList.add('open');
+  }else{
+    body.style.maxHeight='0';
+    body.classList.remove('open');
+  }
+}
+
+/* =================================================================
+   SEND TO VISUALIZER
+   ================================================================= */
+function sendToViz(){
+  if(!lastEncText||!lastEncKw)return;
+  document.getElementById('vizText').value=lastEncText;
+  document.getElementById('vizKey').value=lastEncKw;
+  resetViz();
+  document.getElementById('visualizer').scrollIntoView({behavior:'smooth'});
+}
+
+/* =================================================================
+   VISUALIZER STATE
+   ================================================================= */
+let VS=null;   // visualizer state
+let VT=null;   // timer handle
+
+function buildVizData(){
+  const text=cln(document.getElementById('vizText').value.slice(0,40));
+  const kw=cln(document.getElementById('vizKey').value.slice(0,20));
+  if(!text||!kw)return null;
+  const keytext=expKey(text,kw),first=shiftEnc(text,keytext);
+  const cols=kw.length,grid=mkGrid(first,cols),rows=grid.length;
+  const wo=waveOrder(rows,cols),ct=readWave(grid);
+  return {text,kw,keytext,first,cols,rows,grid,wo,ct,
+          padded:grid.map(r=>r.join('')).join('')};
+}
+
+/* =================================================================
+   VISUALIZER RENDER
+   ================================================================= */
+function renderShift(data,step){
+  // step = how many chars have been shifted (0..data.text.length)
+  const {text,keytext,first}=data;
+  const maxShow=Math.min(text.length,30);
+
+  function buildRow(rowId,cells){
+    const row=document.getElementById(rowId);
+    // Keep label span
+    const lbl=row.querySelector('.shift-label');
+    row.innerHTML='';
+    if(lbl)row.appendChild(lbl);
+    cells.slice(0,maxShow).forEach(({ch,cls})=>{
+      const d=document.createElement('div');
+      d.className='shift-cell '+cls;
+      d.textContent=ch||'';
+      row.appendChild(d);
+    });
+  }
+
+  const srcCells=Array.from({length:maxShow},(_,i)=>({
+    ch:text[i],
+    cls: i<step?'s-done': i===step?'s-active':'s-filled'
+  }));
+  const keyCells=Array.from({length:maxShow},(_,i)=>({
+    ch:keytext[i],
+    cls: i<step?'k-done': i===step?'k-active':'k-filled'
+  }));
+  const resCells=Array.from({length:maxShow},(_,i)=>({
+    ch: i<step?(first[i]||''):'',
+    cls: i<step?'r-filled': ''
+  }));
+
+  buildRow('srLabel',srcCells);
+  buildRow('srKey',keyCells);
+  buildRow('srResult',resCells);
+}
+
+function renderGrid(data,fillCount,waveActiveIdx,waveDone){
+  const {rows,cols,grid}=data;
+  const hdrs=document.getElementById('colHeaders');
+  hdrs.innerHTML='';
+  for(let c=0;c<cols;c++){
+    const d=document.createElement('div');
+    d.className='col-hdr '+(c%2===0?'dir-down':'dir-up');
+    d.textContent=c%2===0?'↓':'↑';
+    hdrs.appendChild(d);
+  }
+  const disp=document.getElementById('gridDisplay');
+  disp.innerHTML='';
+  for(let r=0;r<rows;r++){
+    const rowEl=document.createElement('div');rowEl.className='grid-row';
+    for(let c=0;c<cols;c++){
+      const linearIdx=r*cols+c;
+      const cell=document.createElement('div');
+      cell.className='grid-cell';
+      cell.id=`gc-${r}-${c}`;
+      if(linearIdx<fillCount){
+        cell.classList.add(linearIdx===fillCount-1?'fill-active':'filled');
+        cell.textContent=grid[r][c];
+      }
+      if(waveActiveIdx!==null&&data.wo[waveActiveIdx]){
+        const[ar,ac]=data.wo[waveActiveIdx];
+        if(r===ar&&c===ac){cell.classList.remove('filled');cell.classList.add('wave-active');cell.textContent=grid[r][c];}
+      }
+      if(waveDone.has(`${r},${c}`)){
+        cell.classList.remove('filled','fill-active','wave-active');
+        cell.classList.add('wave-done');
+        cell.textContent=grid[r][c];
+      }
+      rowEl.appendChild(cell);
+    }
+    disp.appendChild(rowEl);
+  }
+}
+
+function renderTrace(data,wStep){
+  const tr=document.getElementById('vizTrace');
+  if(wStep===0){tr.textContent='—';return}
+  let html='';
+  data.wo.forEach((_,i)=>{
+    if(i<wStep-1) html+=`<span class="tc t-done">${data.ct[i]}</span>`;
+    else if(i===wStep-1) html+=`<span class="tc t-active">${data.ct[i]}</span>`;
+    else html+=`<span class="tc">${data.ct[i]??''}</span>`;
+  });
+  tr.innerHTML=html;
+}
+
+function setPhase(badge,text){
+  const el=document.getElementById('vizPhaseText');
+  const bd=document.getElementById('vizPhaseBadge');
+  el.textContent=text;
+  if(badge){
+    bd.textContent=badge;
+    bd.style.display='inline-flex';
+  }else{
+    bd.style.display='none';
+  }
+}
+
+/* =================================================================
+   VISUALIZER CONTROLS
+   ================================================================= */
+function getSpeed(){return parseInt(document.getElementById('vizSpeed').value,10)}
+
+function startViz(){
+  resetViz(false);
+  const data=buildVizData();
+  if(!data){toast('Enter valid text and keyword',false);return}
+  VS={
+    data,
+    phase:'shift',       // 'shift' | 'filling' | 'reading' | 'done'
+    shiftStep:0,
+    fillStep:0,
+    waveStep:0,
+    doneSet:new Set()
+  };
+  document.getElementById('vizGridSize').textContent=`${data.rows}×${data.cols}`;
+  document.getElementById('vizColCount').textContent=data.cols;
+  document.getElementById('vizResult').textContent='—';
+  document.getElementById('vizPlayBtn').disabled=true;
+  document.getElementById('vizStepBtn').disabled=false;
+  renderShift(data,0);
+  renderGrid(data,0,null,new Set());
+  setPhase('Phase 1','Dynamic shift — building shifted layer…');
+  tick();
+}
+
+function tick(){
+  if(VT)clearTimeout(VT);
+  if(!VS)return;
+  doStep();
+  if(VS.phase!=='done'){
+    VT=setTimeout(tick,getSpeed());
+  }else{
+    document.getElementById('vizPlayBtn').disabled=false;
+    document.getElementById('vizStepBtn').disabled=true;
+  }
+}
+
+function stepViz(){
+  if(!VS){
+    const data=buildVizData();
+    if(!data){toast('Enter valid text and keyword',false);return}
+    VS={data,phase:'shift',shiftStep:0,fillStep:0,waveStep:0,doneSet:new Set()};
+    document.getElementById('vizGridSize').textContent=`${data.rows}×${data.cols}`;
+    document.getElementById('vizColCount').textContent=data.cols;
+    document.getElementById('vizResult').textContent='—';
+    document.getElementById('vizStepBtn').disabled=false;
+    renderShift(data,0);
+    renderGrid(data,0,null,new Set());
+    setPhase('Phase 1','Dynamic shift — building shifted layer…');
+  }
+  if(VT)clearTimeout(VT);
+  doStep();
+  if(VS.phase==='done'){
+    document.getElementById('vizPlayBtn').disabled=false;
+    document.getElementById('vizStepBtn').disabled=true;
+  }
+}
+
+function doStep(){
+  if(!VS)return;
+  const{data}=VS;
+  const totalCells=data.rows*data.cols;
+  const totalSteps=data.text.length+totalCells+data.wo.length;
+
+  if(VS.phase==='shift'){
+    VS.shiftStep++;
+    renderShift(data,VS.shiftStep);
+    setPhase('Phase 1',`Dynamic shift — char ${VS.shiftStep} / ${data.text.length}  (${data.text[VS.shiftStep-1]} + ${data.keytext[VS.shiftStep-1]} + ${VS.shiftStep-1} = ${data.first[VS.shiftStep-1]})`);
+    document.getElementById('vizStep').textContent=`${VS.shiftStep} / ${totalSteps}`;
+    if(VS.shiftStep>=data.text.length){
+      VS.phase='filling';
+      renderGrid(data,0,null,new Set());
+      setPhase('Phase 2','Filling grid row by row…');
+    }
+  } else if(VS.phase==='filling'){
+    VS.fillStep++;
+    const linearIdx=VS.fillStep-1;
+    const r=Math.floor(linearIdx/data.cols),c=linearIdx%data.cols;
+    renderGrid(data,VS.fillStep,null,VS.doneSet);
+    setPhase('Phase 2',`Filling grid — cell [${r+1},${c+1}] = ${data.padded[linearIdx]}  (${VS.fillStep}/${totalCells})`);
+    document.getElementById('vizStep').textContent=`${data.text.length+VS.fillStep} / ${totalSteps}`;
+    if(VS.fillStep>=totalCells){
+      VS.phase='reading';
+      setPhase('Phase 3','Wave reading — collecting ciphertext…');
+    }
+  } else if(VS.phase==='reading'){
+    const wIdx=VS.waveStep;
+    const[r,c]=data.wo[wIdx];
+    VS.doneSet.add(`${r},${c}`);
+    VS.waveStep++;
+    const dir=c%2===0?'↓':'↑';
+    renderGrid(data,totalCells,wIdx<data.wo.length-1?wIdx+1:null,VS.doneSet);
+    renderTrace(data,VS.waveStep);
+    setPhase('Phase 3',`Wave reading — col ${c+1}${dir} cell [${r+1},${c+1}] → ${data.ct[wIdx]}  (${VS.waveStep}/${data.wo.length})`);
+    document.getElementById('vizStep').textContent=`${data.text.length+totalCells+VS.waveStep} / ${totalSteps}`;
+    if(VS.waveStep>=data.wo.length){
+      VS.phase='done';
+      document.getElementById('vizResult').textContent=data.ct;
+      setPhase(null,`✓ Done!  Ciphertext: ${data.ct}`);
+      document.getElementById('vizPhaseText').style.color='var(--cyan)';
+    }
+  }
+}
+
+function resetViz(full=true){
+  if(VT){clearTimeout(VT);VT=null}
+  VS=null;
+  document.getElementById('gridDisplay').innerHTML='';
+  document.getElementById('colHeaders').innerHTML='';
+  document.getElementById('vizTrace').textContent='—';
+  document.getElementById('vizPhaseText').textContent='Press ▶ Play or Step → to begin';
+  document.getElementById('vizPhaseText').style.color='var(--text3)';
+  document.getElementById('vizPhaseBadge').style.display='none';
+  document.getElementById('vizStep').textContent='0 / 0';
+  document.getElementById('vizResult').textContent='—';
+  document.getElementById('vizPlayBtn').disabled=false;
+  if(full)document.getElementById('vizStepBtn').disabled=true;
+  // Clear shift rows
+  ['srLabel','srKey','srResult'].forEach(id=>{
+    const row=document.getElementById(id);
+    const lbl=row.querySelector('.shift-label');
+    row.innerHTML='';if(lbl)row.appendChild(lbl);
+  });
+  // Preview empty grid
+  const data=buildVizData();
+  if(data){
+    document.getElementById('vizGridSize').textContent=`${data.rows}×${data.cols}`;
+    document.getElementById('vizColCount').textContent=data.cols;
+    renderGrid(data,0,null,new Set());
+  }
+}
+
+/* =================================================================
+   INIT
+   ================================================================= */
+window.addEventListener('DOMContentLoaded',()=>{
+  resetViz();
+  // update grid preview when inputs change
+  ['vizText','vizKey'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',()=>{if(!VS)resetViz()});
+  });
+});
+</script>
+</body>
+</html>
